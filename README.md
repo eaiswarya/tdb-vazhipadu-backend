@@ -19,7 +19,27 @@ The app runs on http://localhost:8080.
 ```
 
 ## API
-<!-- Endpoints are added per problem -->
+All errors are `application/problem+json` (RFC 7807): `400` invalid input (with `errors[]` per field), `404` unknown id, `409` business rule (with `code`, e.g. `OFFERING_INACTIVE`).
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/temples` | Create a temple `{"name"}` |
+| GET | `/api/temples/{id}` | Get a temple |
+| POST | `/api/temples/{templeId}/offerings` | Add an offering `{"name","price","active"?}` |
+| GET | `/api/temples/{templeId}/offerings` | List a temple's offerings |
+| PUT | `/api/temples/{templeId}/offerings/{id}` | Update name, price, active flag |
+| POST | `/api/temples/{templeId}/orders` | Place an order; the server computes the total |
+| GET | `/api/orders/{id}` | Get an order with its lines |
+
+Example:
+```bash
+curl -s -X POST localhost:8080/api/temples -H 'Content-Type: application/json' -d '{"name":"Sree Padmanabha"}'
+curl -s -X POST localhost:8080/api/temples/1/offerings -H 'Content-Type: application/json' -d '{"name":"Pushpanjali","price":30}'
+curl -s -X POST localhost:8080/api/temples/1/offerings -H 'Content-Type: application/json' -d '{"name":"Archana","price":50}'
+curl -s -X POST localhost:8080/api/temples/1/orders -H 'Content-Type: application/json' -d '{
+  "devoteeName":"Anand","devoteePhone":"9876543210","nakshatra":"ROHINI","bookingDate":"2099-01-15",
+  "items":[{"offeringId":1,"quantity":2},{"offeringId":2,"quantity":1}]}'   # totalAmount: 110.00
+```
 
 ## Pull requests
 | Problem | PR |
