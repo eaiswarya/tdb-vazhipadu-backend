@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -60,6 +61,8 @@ class CancellationAndCollectionTest {
     TempleRepository temples;
     @Autowired
     OfferingRepository offerings;
+    @Autowired
+    Clock clock;
 
     long templeId;
     Offering pushpanjali;
@@ -82,7 +85,7 @@ class CancellationAndCollectionTest {
         orderService.cancel(first);
 
         orderService.place(templeId, request(limited.getId(), 1));   // slot is free again
-        LocalDate today = LocalDate.ofInstant(Instant.now(), CollectionReportService.IST);
+        LocalDate today = LocalDate.ofInstant(clock.instant(), CollectionReportService.IST);   // same clock as placedAt
         DailyCollectionReport report = reportService.dailyCollection(templeId, today);
         assertThat(report.orderCount()).isEqualTo(1);                // the cancelled order is not counted
         assertThat(report.totalAmount()).isEqualByComparingTo("5000.00");
