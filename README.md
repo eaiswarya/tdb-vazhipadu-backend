@@ -60,4 +60,4 @@ Days are Indian Standard Time (`Asia/Kolkata`). Timestamps are stored in UTC; th
 | P1 – Offerings and Orders API | [#1](https://github.com/eaiswarya/tdb-vazhipadu-backend/pull/1) |
 | P2 – Order Search | [#2](https://github.com/eaiswarya/tdb-vazhipadu-backend/pull/2) |
 | P3 – Daily Limits | [#3](https://github.com/eaiswarya/tdb-vazhipadu-backend/pull/3) |
-| P4 – Cancellation and Daily Collection | _pending_ |
+| P4 – Cancellation and Daily Collection | [#4](https://github.com/eaiswarya/tdb-vazhipadu-backend/pull/4) |
