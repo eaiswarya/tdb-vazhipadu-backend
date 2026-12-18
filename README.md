@@ -44,7 +44,7 @@ curl -s -X POST localhost:8080/api/temples/1/orders -H 'Content-Type: applicatio
 ## Pull requests
 | Problem | PR |
 |---|---|
-| P1 – Offerings and Orders API | _pending_ |
+| P1 – Offerings and Orders API | [#1](https://github.com/eaiswarya/tdb-vazhipadu-backend/pull/1) |
 | P2 – Order Search | _pending_ |
 | P3 – Daily Limits | _pending_ |
 | P4 – Cancellation and Daily Collection | _pending_ |
