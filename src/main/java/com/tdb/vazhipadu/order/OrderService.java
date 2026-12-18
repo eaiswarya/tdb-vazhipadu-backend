@@ -32,12 +32,15 @@ public class OrderService {
     static final ZoneId IST = ZoneId.of("Asia/Kolkata");
 
     private final OrderRepository orders;
+    private final OrderLineRepository orderLines;
     private final OfferingRepository offerings;
     private final TempleService temples;
     private final Clock clock;
 
-    public OrderService(OrderRepository orders, OfferingRepository offerings, TempleService temples, Clock clock) {
+    public OrderService(OrderRepository orders, OrderLineRepository orderLines, OfferingRepository offerings,
+                        TempleService temples, Clock clock) {
         this.orders = orders;
+        this.orderLines = orderLines;
         this.offerings = offerings;
         this.temples = temples;
         this.clock = clock;
@@ -58,7 +61,9 @@ public class OrderService {
             }
         }
 
-        Map<Long, Offering> byId = offerings.findAllById(seen).stream()
+        // Lock the offering rows first (ascending id), so the booked-quantity check below and the insert
+        // happen while no other order for these offerings can run the same check. Released at commit.
+        Map<Long, Offering> byId = offerings.findAllForUpdate(seen).stream()
                 .collect(Collectors.toMap(Offering::getId, Function.identity()));
 
         TempleOrder order = new TempleOrder(templeId, req.devoteeName().trim(), req.devoteePhone(),
@@ -71,9 +76,24 @@ public class OrderService {
             if (!offering.isActive()) {
                 throw new BusinessRuleException("OFFERING_INACTIVE", "Offering '" + offering.getName() + "' is not currently available");
             }
+            checkDailyLimit(offering, req.bookingDate(), item.quantity());
             order.addLine(offering.getId(), offering.getPrice(), item.quantity());
         }
         return OrderResponse.from(orders.save(order));
+    }
+
+    /** Must be called while holding the offering's row lock. */
+    private void checkDailyLimit(Offering offering, LocalDate date, int quantity) {
+        Integer limit = offering.getDailyLimit();
+        if (limit == null) {
+            return;
+        }
+        long booked = orderLines.bookedQuantity(offering.getId(), date);
+        if (booked + quantity > limit) {
+            long remaining = Math.max(0, limit - booked);
+            throw new BusinessRuleException("DAILY_LIMIT_EXCEEDED", "Only " + remaining + " of '" + offering.getName()
+                    + "' left for " + date + " (daily limit " + limit + ")");
+        }
     }
 
     @Transactional(readOnly = true)
