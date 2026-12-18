@@ -24,20 +24,33 @@ public class Offering {
 
     private boolean active;
 
+    /** Max quantity bookable per booking date; null means unlimited. */
+    private Integer dailyLimit;
+
     protected Offering() {
     }
 
     public Offering(Long templeId, String name, BigDecimal price, boolean active) {
+        this(templeId, name, price, active, null);
+    }
+
+    public Offering(Long templeId, String name, BigDecimal price, boolean active, Integer dailyLimit) {
         this.templeId = templeId;
         this.name = name;
         this.price = price;
         this.active = active;
+        this.dailyLimit = dailyLimit;
     }
 
-    public void update(String name, BigDecimal price, boolean active) {
+    public void update(String name, BigDecimal price, boolean active, Integer dailyLimit) {
         this.name = name;
         this.price = price;
         this.active = active;
+        this.dailyLimit = dailyLimit;
+    }
+
+    public Integer getDailyLimit() {
+        return dailyLimit;
     }
 
     public Long getId() {

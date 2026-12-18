@@ -29,7 +29,8 @@ public class OfferingService {
         if (offerings.existsByTempleIdAndName(templeId, name)) {
             throw duplicateName(name);
         }
-        return OfferingResponse.from(offerings.save(new Offering(templeId, name, req.price(), req.activeOrDefault())));
+        return OfferingResponse.from(offerings.save(
+                new Offering(templeId, name, req.price(), req.activeOrDefault(), req.dailyLimit())));
     }
 
     @Transactional
@@ -40,7 +41,7 @@ public class OfferingService {
         if (offerings.existsByTempleIdAndNameAndIdNot(templeId, name, id)) {
             throw duplicateName(name);
         }
-        offering.update(name, req.price(), req.activeOrDefault());
+        offering.update(name, req.price(), req.activeOrDefault(), req.dailyLimit());
         return OfferingResponse.from(offering);
     }
 
