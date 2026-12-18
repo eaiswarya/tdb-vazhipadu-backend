@@ -19,15 +19,17 @@ The app runs on http://localhost:8080.
 ```
 
 ## API
-All errors are `application/problem+json` (RFC 7807): `400` invalid input (with `errors[]` per field), `404` unknown id, `409` business rule (with `code`, e.g. `OFFERING_INACTIVE`).
+All errors are `application/problem+json` (RFC 7807): `400` invalid input (with `errors[]` per field), `404` unknown id, `409` business rule (with `code`, e.g. `OFFERING_INACTIVE`, `DAILY_LIMIT_EXCEEDED`).
+
+An offering's optional `dailyLimit` caps the total quantity bookable per booking date (null = unlimited). It holds under simultaneous requests.
 
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/api/temples` | Create a temple `{"name"}` |
 | GET | `/api/temples/{id}` | Get a temple |
-| POST | `/api/temples/{templeId}/offerings` | Add an offering `{"name","price","active"?}` |
+| POST | `/api/temples/{templeId}/offerings` | Add an offering `{"name","price","active"?,"dailyLimit"?}` |
 | GET | `/api/temples/{templeId}/offerings` | List a temple's offerings |
-| PUT | `/api/temples/{templeId}/offerings/{id}` | Update name, price, active flag |
+| PUT | `/api/temples/{templeId}/offerings/{id}` | Update name, price, active flag, daily limit |
 | POST | `/api/temples/{templeId}/orders` | Place an order; the server computes the total |
 | GET | `/api/temples/{templeId}/orders?date=&status=&phone=&size=&cursor=` | Search orders, newest first, keyset-paged |
 | GET | `/api/orders/{id}` | Get an order with its lines |
