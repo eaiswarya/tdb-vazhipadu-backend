@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -19,6 +20,8 @@ import com.tdb.vazhipadu.common.NotFoundException;
 import com.tdb.vazhipadu.offering.Offering;
 import com.tdb.vazhipadu.offering.OfferingRepository;
 import com.tdb.vazhipadu.order.OrderDtos.OrderItemRequest;
+import com.tdb.vazhipadu.order.OrderDtos.OrderPage;
+import com.tdb.vazhipadu.order.OrderDtos.OrderSummary;
 import com.tdb.vazhipadu.order.OrderDtos.OrderRequest;
 import com.tdb.vazhipadu.order.OrderDtos.OrderResponse;
 import com.tdb.vazhipadu.temple.TempleService;
@@ -71,6 +74,16 @@ public class OrderService {
             order.addLine(offering.getId(), offering.getPrice(), item.quantity());
         }
         return OrderResponse.from(orders.save(order));
+    }
+
+    @Transactional(readOnly = true)
+    public OrderPage search(Long templeId, LocalDate date, OrderStatus status, String phone, Long cursor, int size) {
+        temples.require(templeId);
+        List<TempleOrder> rows = orders.search(templeId, date, status, phone, cursor, size + 1);
+        boolean hasMore = rows.size() > size;
+        List<TempleOrder> page = hasMore ? rows.subList(0, size) : rows;
+        Long nextCursor = hasMore ? page.get(page.size() - 1).getId() : null;
+        return new OrderPage(page.stream().map(OrderSummary::from).toList(), nextCursor);
     }
 
     @Transactional(readOnly = true)
