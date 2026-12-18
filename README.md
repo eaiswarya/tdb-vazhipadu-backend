@@ -49,6 +49,6 @@ curl -s 'localhost:8080/api/temples/1/orders?phone=9876543210&size=20'
 | Problem | PR |
 |---|---|
 | P1 – Offerings and Orders API | [#1](https://github.com/eaiswarya/tdb-vazhipadu-backend/pull/1) |
-| P2 – Order Search | _pending_ |
+| P2 – Order Search | [#2](https://github.com/eaiswarya/tdb-vazhipadu-backend/pull/2) |
 | P3 – Daily Limits | _pending_ |
 | P4 – Cancellation and Daily Collection | _pending_ |
