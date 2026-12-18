@@ -136,21 +136,40 @@ class OrderSearchApiTest {
                 .andExpect(status().isNotFound());
     }
 
-    /* The SQL below is the shape Hibernate sends for these searches (bound parameters, not literals). */
+    /*
+     * EXPLAIN the exact SQL Hibernate sends for these searches (captured with logging.level.org.hibernate.SQL=DEBUG):
+     * full select list and bound parameters, so the plan is the one the real query gets.
+     * The planner is cost-based: on an empty, unanalysed table it falls back to the temple_id FK index, so the
+     * tests first load a realistic volume (20k orders over a year, several statuses and phones) and run ANALYZE.
+     * H2 re-analyses on its own after ~2000 row changes (PostgreSQL: autovacuum), so production tables have statistics.
+     */
+    private void loadRealisticVolumeAndAnalyze() {
+        jdbc.update("insert into orders(temple_id,devotee_name,devotee_phone,nakshatra,booking_date,status,"
+                + "total_amount,placed_at) select ?, 'Devotee', '9' || LPAD(CAST(MOD(x, 5000) AS VARCHAR), 9, '0'), "
+                + "'ROHINI', DATEADD('DAY', MOD(x, 365), DATE '2099-01-01'), "
+                + "CASE WHEN MOD(x, 7) = 0 THEN 'CANCELLED' ELSE 'CONFIRMED' END, 30, CURRENT_TIMESTAMP "
+                + "from system_range(1, 20000)", templeId);
+        jdbc.execute("ANALYZE");
+    }
+    private static final String SEARCH_SELECT = "select to1_0.id,to1_0.booking_date,to1_0.devotee_name,"
+            + "to1_0.devotee_phone,to1_0.nakshatra,to1_0.placed_at,to1_0.status,to1_0.temple_id,to1_0.total_amount "
+            + "from orders to1_0 where to1_0.temple_id=? ";
 
     @Test
     void phoneSearch_usesPhoneIndex() {
-        String plan = jdbc.queryForObject("EXPLAIN select o1_0.id from orders o1_0 where o1_0.temple_id=? "
-                        + "and o1_0.devotee_phone=? and o1_0.id<? order by o1_0.id desc fetch first ? rows only",
-                String.class, 1L, DEVOTEE_A, 100L, 21);
+        loadRealisticVolumeAndAnalyze();
+        String plan = jdbc.queryForObject("EXPLAIN " + SEARCH_SELECT
+                        + "and to1_0.devotee_phone=? and to1_0.id<? order by to1_0.id desc fetch first ? rows only",
+                String.class, templeId, DEVOTEE_A, 100L, 21);
         assertThat(plan).contains("PUBLIC.IDX_ORDERS_TEMPLE_PHONE");
     }
 
     @Test
     void dateAndStatusSearch_usesDateStatusIndex() {
-        String plan = jdbc.queryForObject("EXPLAIN select o1_0.id from orders o1_0 where o1_0.temple_id=? "
-                        + "and o1_0.booking_date=? and o1_0.status=? order by o1_0.id desc fetch first ? rows only",
-                String.class, 1L, DAY, "CONFIRMED", 21);
+        loadRealisticVolumeAndAnalyze();
+        String plan = jdbc.queryForObject("EXPLAIN " + SEARCH_SELECT
+                        + "and to1_0.booking_date=? and to1_0.status=? order by to1_0.id desc fetch first ? rows only",
+                String.class, templeId, DAY, "CONFIRMED", 21);
         assertThat(plan).contains("PUBLIC.IDX_ORDERS_TEMPLE_DATE_STATUS");
     }
 
