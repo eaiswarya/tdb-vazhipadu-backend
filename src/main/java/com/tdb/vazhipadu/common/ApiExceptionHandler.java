@@ -4,6 +4,7 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -48,6 +49,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail conflict(BusinessRuleException ex) {
         ProblemDetail pd = problem(HttpStatus.CONFLICT, "Request conflicts with current state", ex.getMessage());
         pd.setProperty("code", ex.code());
+        return pd;
+    }
+
+    /** A DB constraint caught what a service pre-check missed (e.g. two concurrent creates of the same name). */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail constraintViolated(DataIntegrityViolationException ex) {
+        log.warn("Constraint violation", ex);
+        ProblemDetail pd = problem(HttpStatus.CONFLICT, "Request conflicts with current state",
+                "The request conflicts with existing data");
+        pd.setProperty("code", "DATA_CONFLICT");
         return pd;
     }
 
