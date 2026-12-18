@@ -41,6 +41,20 @@ public final class OrderDtos {
         }
     }
 
+    /** List entry for search results: header fields only, no lines, so a page is one query. */
+    public record OrderSummary(Long id, String devoteeName, String devoteePhone, Nakshatra nakshatra,
+                               LocalDate bookingDate, OrderStatus status, BigDecimal totalAmount, Instant placedAt) {
+
+        static OrderSummary from(TempleOrder o) {
+            return new OrderSummary(o.getId(), o.getDevoteeName(), o.getDevoteePhone(), o.getNakshatra(),
+                    o.getBookingDate(), o.getStatus(), o.getTotalAmount(), o.getPlacedAt());
+        }
+    }
+
+    /** {@code nextCursor} is null on the last page; otherwise pass it as {@code cursor} to get the next page. */
+    public record OrderPage(List<OrderSummary> items, Long nextCursor) {
+    }
+
     public record OrderResponse(Long id, Long templeId, String devoteeName, String devoteePhone, Nakshatra nakshatra,
                                 LocalDate bookingDate, OrderStatus status, BigDecimal totalAmount, Instant placedAt,
                                 List<OrderLineResponse> items) {
