@@ -57,12 +57,12 @@ public final class OrderDtos {
 
     public record OrderResponse(Long id, Long templeId, String devoteeName, String devoteePhone, Nakshatra nakshatra,
                                 LocalDate bookingDate, OrderStatus status, BigDecimal totalAmount, Instant placedAt,
-                                List<OrderLineResponse> items) {
+                                Instant cancelledAt, List<OrderLineResponse> items) {
 
         static OrderResponse from(TempleOrder o) {
             return new OrderResponse(o.getId(), o.getTempleId(), o.getDevoteeName(), o.getDevoteePhone(),
                     o.getNakshatra(), o.getBookingDate(), o.getStatus(), o.getTotalAmount(), o.getPlacedAt(),
-                    o.getLines().stream().map(OrderLineResponse::from).toList());
+                    o.getCancelledAt(), o.getLines().stream().map(OrderLineResponse::from).toList());
         }
     }
 }

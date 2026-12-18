@@ -108,7 +108,36 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public OrderResponse get(Long id) {
-        return orders.findById(id).map(OrderResponse::from)
-                .orElseThrow(() -> new NotFoundException("Order " + id + " not found"));
+        return OrderResponse.from(require(id));
+    }
+
+    /**
+     * Soft-cancels a confirmed order. Daily limits and the collection report count CONFIRMED orders only,
+     * so the cancelled quantity is freed and the amount leaves the report without touching anything else.
+     */
+    @Transactional
+    public OrderResponse cancel(Long id) {
+        TempleOrder order = require(id);
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw alreadyCancelled(id);
+        }
+        Instant now = clock.instant();
+        if (order.getBookingDate().isBefore(LocalDate.ofInstant(now, IST))) {
+            throw new BusinessRuleException("ORDER_ALREADY_PERFORMED",
+                    "Order " + id + " was for " + order.getBookingDate() + " and can no longer be cancelled");
+        }
+        // Conditional update: if a concurrent request cancelled it first, 0 rows change and this one gets 409.
+        if (orders.cancelIfConfirmed(id, now) == 0) {
+            throw alreadyCancelled(id);
+        }
+        return OrderResponse.from(require(id));
+    }
+
+    private TempleOrder require(Long id) {
+        return orders.findById(id).orElseThrow(() -> new NotFoundException("Order " + id + " not found"));
+    }
+
+    private static BusinessRuleException alreadyCancelled(Long id) {
+        return new BusinessRuleException("ORDER_ALREADY_CANCELLED", "Order " + id + " is already cancelled");
     }
 }

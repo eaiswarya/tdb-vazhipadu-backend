@@ -48,6 +48,9 @@ public class TempleOrder {
     /** When the order was placed, in UTC. */
     private Instant placedAt;
 
+    /** When staff cancelled the order; null while confirmed. */
+    private Instant cancelledAt;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id")
     private List<OrderLine> lines = new ArrayList<>();
@@ -108,6 +111,10 @@ public class TempleOrder {
 
     public Instant getPlacedAt() {
         return placedAt;
+    }
+
+    public Instant getCancelledAt() {
+        return cancelledAt;
     }
 
     public List<OrderLine> getLines() {

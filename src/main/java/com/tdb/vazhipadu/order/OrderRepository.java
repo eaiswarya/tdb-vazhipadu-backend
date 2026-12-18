@@ -1,5 +1,6 @@
 package com.tdb.vazhipadu.order;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,8 +11,18 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface OrderRepository extends JpaRepository<TempleOrder, Long>, JpaSpecificationExecutor<TempleOrder> {
+
+    /** Atomic CONFIRMED → CANCELLED. Returns 0 if the order was not confirmed (e.g. cancelled concurrently). */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+           update TempleOrder o set o.status = com.tdb.vazhipadu.order.OrderStatus.CANCELLED, o.cancelledAt = :now
+           where o.id = :id and o.status = com.tdb.vazhipadu.order.OrderStatus.CONFIRMED""")
+    int cancelIfConfirmed(@Param("id") Long id, @Param("now") Instant now);
 
     /**
      * Keyset page of a temple's orders, newest first. Filters that are null are left out of the SQL entirely,
