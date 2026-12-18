@@ -52,4 +52,10 @@ public class OrderController {
     public OrderResponse get(@PathVariable Long id) {
         return service.get(id);
     }
+
+    /** Staff cancellation. 409 if already cancelled or the booking date has passed. */
+    @PostMapping("/api/orders/{id}/cancel")
+    public OrderResponse cancel(@PathVariable Long id) {
+        return service.cancel(id);
+    }
 }
