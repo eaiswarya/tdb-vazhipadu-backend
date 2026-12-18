@@ -19,7 +19,7 @@ The app runs on http://localhost:8080.
 ```
 
 ## API
-All errors are `application/problem+json` (RFC 7807): `400` invalid input (with `errors[]` per field), `404` unknown id, `409` business rule (with `code`, e.g. `OFFERING_INACTIVE`, `DAILY_LIMIT_EXCEEDED`).
+All errors are `application/problem+json` (RFC 7807): `400` invalid input (with `errors[]` per field), `404` unknown id, `409` business rule (with `code`, e.g. `OFFERING_INACTIVE`, `DAILY_LIMIT_EXCEEDED`, `ORDER_ALREADY_CANCELLED`, `ORDER_ALREADY_PERFORMED`).
 
 An offering's optional `dailyLimit` caps the total quantity bookable per booking date (null = unlimited). It holds under simultaneous requests.
 
@@ -33,6 +33,8 @@ An offering's optional `dailyLimit` caps the total quantity bookable per booking
 | POST | `/api/temples/{templeId}/orders` | Place an order; the server computes the total |
 | GET | `/api/temples/{templeId}/orders?date=&status=&phone=&size=&cursor=` | Search orders, newest first, keyset-paged |
 | GET | `/api/orders/{id}` | Get an order with its lines |
+| POST | `/api/orders/{id}/cancel` | Cancel a confirmed order (frees its daily limit) |
+| GET | `/api/temples/{templeId}/reports/daily-collection?date=YYYY-MM-DD` | Total and per-offering quantity/amount for orders placed that IST day (cancelled excluded) |
 
 Example:
 ```bash
@@ -45,7 +47,12 @@ curl -s -X POST localhost:8080/api/temples/1/orders -H 'Content-Type: applicatio
 
 curl -s 'localhost:8080/api/temples/1/orders?phone=9876543210&size=20'
 # -> {"items":[...], "nextCursor": 123}; next page: add &cursor=123 (null nextCursor = last page)
+
+curl -s -X POST localhost:8080/api/orders/1/cancel
+curl -s 'localhost:8080/api/temples/1/reports/daily-collection?date=2026-12-18'
 ```
+
+Days are Indian Standard Time (`Asia/Kolkata`). Timestamps are stored in UTC; the report converts an IST date to the UTC range `[date 00:00 IST, next day 00:00 IST)`.
 
 ## Pull requests
 | Problem | PR |
