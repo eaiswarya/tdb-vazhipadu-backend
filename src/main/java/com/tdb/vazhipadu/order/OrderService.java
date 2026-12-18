@@ -88,7 +88,7 @@ public class OrderService {
         if (limit == null) {
             return;
         }
-        long booked = orderLines.bookedQuantity(offering.getId(), date);
+        long booked = orderLines.bookedQuantity(offering.getTempleId(), offering.getId(), date);
         if (booked + quantity > limit) {
             long remaining = Math.max(0, limit - booked);
             throw new BusinessRuleException("DAILY_LIMIT_EXCEEDED", "Only " + remaining + " of '" + offering.getName()

@@ -96,6 +96,6 @@ class DailyLimitConcurrencyTest {
 
         assertThat(succeeded.get()).isEqualTo(5);
         assertThat(rejected.get()).isEqualTo(15);
-        assertThat(orderLines.bookedQuantity(offeringId, DAY)).isEqualTo(5);
+        assertThat(orderLines.bookedQuantity(templeId, offeringId, DAY)).isEqualTo(5);
     }
 }

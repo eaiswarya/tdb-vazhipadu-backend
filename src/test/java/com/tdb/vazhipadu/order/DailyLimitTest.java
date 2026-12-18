@@ -56,7 +56,7 @@ class DailyLimitTest {
                 .extracting(e -> ((BusinessRuleException) e).code()).isEqualTo("DAILY_LIMIT_EXCEEDED");
 
         orderService.place(templeId, request(udayasthamana, 1, DAY));
-        assertThat(orderLines.bookedQuantity(udayasthamana, DAY)).isEqualTo(5);
+        assertThat(orderLines.bookedQuantity(templeId, udayasthamana, DAY)).isEqualTo(5);
     }
 
     @Test
@@ -65,7 +65,7 @@ class DailyLimitTest {
 
         orderService.place(templeId, request(udayasthamana, 5, DAY.plusDays(1)));   // next day has its own 5
 
-        assertThat(orderLines.bookedQuantity(udayasthamana, DAY.plusDays(1))).isEqualTo(5);
+        assertThat(orderLines.bookedQuantity(templeId, udayasthamana, DAY.plusDays(1))).isEqualTo(5);
     }
 
     @Test
@@ -76,7 +76,7 @@ class DailyLimitTest {
             orderService.place(templeId, request(archana, 100, DAY));
         }
 
-        assertThat(orderLines.bookedQuantity(archana, DAY)).isEqualTo(300);
+        assertThat(orderLines.bookedQuantity(templeId, archana, DAY)).isEqualTo(300);
     }
 
     @Test
@@ -87,7 +87,7 @@ class DailyLimitTest {
 
         assertThatThrownBy(() -> orderService.place(templeId, mixed)).isInstanceOf(BusinessRuleException.class);
 
-        assertThat(orderLines.bookedQuantity(archana, DAY)).isZero();
+        assertThat(orderLines.bookedQuantity(templeId, archana, DAY)).isZero();
     }
 
     static OrderRequest request(long offeringId, int quantity, LocalDate date) {
