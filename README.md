@@ -50,6 +50,6 @@ curl -s -X POST localhost:8080/api/orders -H 'Content-Type: application/json' -d
 | Problem | PR |
 |---|---|
 | P1 – Offerings and Orders API | [#5](https://github.com/eaiswarya/tdb-vazhipadu-backend/pull/5) |
-| P2 – Order Search | _pending_ |
+| P2 – Order Search | [#6](https://github.com/eaiswarya/tdb-vazhipadu-backend/pull/6) |
 | P3 – Daily Limits | _pending_ |
 | P4 – Cancellation and Daily Collection | _pending_ |
