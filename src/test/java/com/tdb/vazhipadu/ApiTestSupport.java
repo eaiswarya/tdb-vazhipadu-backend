@@ -1,0 +1,44 @@
+package com.tdb.vazhipadu;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+/** Base for API tests: a running context with MockMvc, plus helpers that create data through the API itself. */
+@SpringBootTest
+@AutoConfigureMockMvc
+public abstract class ApiTestSupport {
+
+    @Autowired
+    protected MockMvc mvc;
+
+    @Autowired
+    protected ObjectMapper json;
+
+    protected ResultActions postJson(String url, String body) throws Exception {
+        return mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    protected long createTemple(String name) throws Exception {
+        return idOf(postJson("/api/temples", "{\"name\":\"%s\"}".formatted(name)).andExpect(status().isCreated()));
+    }
+
+    protected long createOffering(long templeId, String name, String price, boolean active) throws Exception {
+        String body = "{\"name\":\"%s\",\"price\":%s,\"active\":%s}".formatted(name, price, active);
+        return idOf(postJson("/api/temples/" + templeId + "/offerings", body).andExpect(status().isCreated()));
+    }
+
+    protected long idOf(ResultActions result) throws Exception {
+        JsonNode node = json.readTree(result.andReturn().getResponse().getContentAsString());
+        return node.get("id").asLong();
+    }
+}

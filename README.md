@@ -15,16 +15,38 @@ The app runs on http://localhost:8080.
 
 ## Run the tests
 ```bash
-./mvnw test
+./mvnw test      # all tests
+./mvnw verify    # tests + JaCoCo gate (line and branch coverage >= 90%); report in target/site/jacoco/index.html
 ```
 
 ## API
-<!-- Endpoints are added per problem -->
+All errors are `application/problem+json` (RFC 7807): `400` validation (with `errors: [{field, message}]`), `404` unknown id, `409` business rule (with a `code`, e.g. `OFFERING_INACTIVE`).
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/temples` | Create a temple `{name}` |
+| GET | `/api/temples/{id}` | Get a temple |
+| POST | `/api/temples/{templeId}/offerings` | Add an offering `{name, price, active}` |
+| GET | `/api/temples/{templeId}/offerings` | List a temple's offerings |
+| PUT | `/api/offerings/{id}` | Update an offering `{name, price, active}` |
+| POST | `/api/orders` | Place an order; the server computes the total |
+| GET | `/api/orders/{id}` | Get an order with its lines |
+
+Example:
+```bash
+curl -s -X POST localhost:8080/api/temples -H 'Content-Type: application/json' -d '{"name":"Guruvayur"}'
+curl -s -X POST localhost:8080/api/temples/1/offerings -H 'Content-Type: application/json' \
+  -d '{"name":"Pushpanjali","price":30,"active":true}'
+curl -s -X POST localhost:8080/api/orders -H 'Content-Type: application/json' -d '{
+  "templeId":1,"bookingDate":"2030-01-01","devoteeName":"Lakshmi","devoteePhone":"9876543210",
+  "nakshatra":"ROHINI","items":[{"offeringId":1,"quantity":2}]}'
+```
+`nakshatra` is one of the 27 stars (`ASHWINI` … `REVATI`); `devoteePhone` is a 10-digit Indian mobile number.
 
 ## Pull requests
 | Problem | PR |
 |---|---|
-| P1 – Offerings and Orders API | _pending_ |
+| P1 – Offerings and Orders API | [#5](https://github.com/eaiswarya/tdb-vazhipadu-backend/pull/5) |
 | P2 – Order Search | _pending_ |
 | P3 – Daily Limits | _pending_ |
 | P4 – Cancellation and Daily Collection | _pending_ |
