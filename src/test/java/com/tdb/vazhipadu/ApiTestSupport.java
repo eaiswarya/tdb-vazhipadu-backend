@@ -33,7 +33,13 @@ public abstract class ApiTestSupport {
     }
 
     protected long createOffering(long templeId, String name, String price, boolean active) throws Exception {
-        String body = "{\"name\":\"%s\",\"price\":%s,\"active\":%s}".formatted(name, price, active);
+        return createOffering(templeId, name, price, active, null);
+    }
+
+    protected long createOffering(long templeId, String name, String price, boolean active, Integer dailyLimit)
+            throws Exception {
+        String body = "{\"name\":\"%s\",\"price\":%s,\"active\":%s,\"dailyLimit\":%s}"
+                .formatted(name, price, active, dailyLimit);
         return idOf(postJson("/api/temples/" + templeId + "/offerings", body).andExpect(status().isCreated()));
     }
 

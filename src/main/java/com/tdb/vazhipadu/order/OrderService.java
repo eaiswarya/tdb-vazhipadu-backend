@@ -27,17 +27,24 @@ public class OrderService {
     public static final ZoneId IST = ZoneId.of("Asia/Kolkata");
 
     private final OrderRepository orders;
+    private final OrderLineRepository orderLines;
     private final OfferingRepository offerings;
     private final TempleService temples;
     private final Clock clock;
 
-    public OrderService(OrderRepository orders, OfferingRepository offerings, TempleService temples, Clock clock) {
+    public OrderService(OrderRepository orders, OrderLineRepository orderLines, OfferingRepository offerings,
+                        TempleService temples, Clock clock) {
         this.orders = orders;
+        this.orderLines = orderLines;
         this.offerings = offerings;
         this.temples = temples;
         this.clock = clock;
     }
 
+    /**
+     * Places an order in one transaction. The offerings are row-locked first, so the daily-limit check and the
+     * insert happen while no other order can book the same offerings; concurrent orders queue on the lock.
+     */
     @Transactional
     public OrderResponse place(PlaceOrderRequest request) {
         Instant now = clock.instant();   // read once: the date check and placedAt must agree around midnight
@@ -51,7 +58,7 @@ public class OrderService {
         Map<Long, Integer> quantityByOfferingId = new TreeMap<>();
         request.items().forEach(i -> quantityByOfferingId.merge(i.offeringId(), i.quantity(), Integer::sum));
 
-        Map<Long, Offering> found = offerings.findAllById(quantityByOfferingId.keySet()).stream()
+        Map<Long, Offering> found = offerings.findAllForUpdate(quantityByOfferingId.keySet()).stream()
                 .collect(Collectors.toMap(Offering::getId, Function.identity()));
 
         Order order = new Order(temple, request.bookingDate(), request.devoteeName().strip(),
@@ -68,9 +75,22 @@ public class OrderService {
             if (!offering.isActive()) {
                 throw new BusinessRuleException("OFFERING_INACTIVE", "Offering " + offeringId + " is inactive");
             }
+            checkDailyLimit(offering, request.bookingDate(), quantity);
             order.addLine(offering, quantity);
         });
         return OrderResponse.from(orders.save(order));
+    }
+
+    private void checkDailyLimit(Offering offering, LocalDate bookingDate, int quantity) {
+        Integer limit = offering.getDailyLimit();
+        if (limit == null) {
+            return;
+        }
+        long booked = orderLines.bookedQuantity(offering.getId(), bookingDate);
+        if (booked + quantity > limit) {
+            throw new BusinessRuleException("DAILY_LIMIT_EXCEEDED", "Offering %d has %d of %d left on %s"
+                    .formatted(offering.getId(), Math.max(0, limit - booked), limit, bookingDate));
+        }
     }
 
     /** Fetches one extra row to learn whether a next page exists, without a COUNT over the whole table. */

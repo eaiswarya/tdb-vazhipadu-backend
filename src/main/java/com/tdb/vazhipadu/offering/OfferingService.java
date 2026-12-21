@@ -23,7 +23,8 @@ public class OfferingService {
     @Transactional
     public OfferingResponse create(Long templeId, OfferingRequest request) {
         Temple temple = temples.require(templeId);
-        Offering offering = new Offering(temple, request.name().strip(), request.price(), request.active());
+        Offering offering = new Offering(temple, request.name().strip(), request.price(), request.active(),
+                request.dailyLimit());
         return OfferingResponse.from(offerings.save(offering));
     }
 
@@ -37,7 +38,8 @@ public class OfferingService {
     public OfferingResponse update(Long id, OfferingRequest request) {
         Offering offering = offerings.findById(id)
                 .orElseThrow(() -> new NotFoundException("Offering " + id + " not found"));
-        offering.update(request.name().strip(), request.price(), request.active());
+        offering.update(request.name().strip(), request.price(), request.active(),
+                request.dailyLimit());
         return OfferingResponse.from(offering);
     }
 }

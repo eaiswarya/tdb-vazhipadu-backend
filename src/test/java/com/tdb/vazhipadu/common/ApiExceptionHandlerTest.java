@@ -3,7 +3,10 @@ package com.tdb.vazhipadu.common;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 
 class ApiExceptionHandlerTest {
 
@@ -16,6 +19,16 @@ class ApiExceptionHandlerTest {
         assertThat(pd.getStatus()).isEqualTo(500);
         assertThat(pd.getDetail()).isEqualTo("Unexpected error");
         assertThat(pd.toString()).doesNotContain("hunter2");
+    }
+
+    @Test
+    void lockTimeoutIsARetryable503NotA500() {
+        ResponseEntity<ProblemDetail> response =
+                handler.lockTimeout(new CannotAcquireLockException("Timeout trying to lock table"));
+
+        assertThat(response.getStatusCode().value()).isEqualTo(503);
+        assertThat(response.getHeaders().getFirst(HttpHeaders.RETRY_AFTER)).isEqualTo("1");
+        assertThat(response.getBody().getProperties()).containsEntry("code", "BOOKING_BUSY");
     }
 
     @Test

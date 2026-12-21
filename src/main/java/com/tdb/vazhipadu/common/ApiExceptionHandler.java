@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -89,6 +90,19 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail pd = problem(HttpStatus.CONFLICT, "Request conflicts with current state", ex.getMessage());
         pd.setProperty("code", ex.code());
         return pd;
+    }
+
+    /**
+     * A booking waited too long for an offering's row lock during a burst. Nothing was booked; retrying is safe,
+     * so say so instead of returning a 500.
+     */
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    ResponseEntity<ProblemDetail> lockTimeout(PessimisticLockingFailureException ex) {
+        log.warn("Lock wait timed out while booking", ex);
+        ProblemDetail pd = problem(HttpStatus.SERVICE_UNAVAILABLE, "Busy",
+                "Too many bookings for this offering right now; please retry");
+        pd.setProperty("code", "BOOKING_BUSY");
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).header(HttpHeaders.RETRY_AFTER, "1").body(pd);
     }
 
     /** Last resort: log the cause, but never leak internals to the client. */
