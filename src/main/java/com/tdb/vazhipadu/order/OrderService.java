@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Function;
@@ -70,6 +71,17 @@ public class OrderService {
             order.addLine(offering, quantity);
         });
         return OrderResponse.from(orders.save(order));
+    }
+
+    /** Fetches one extra row to learn whether a next page exists, without a COUNT over the whole table. */
+    @Transactional(readOnly = true)
+    public OrderPage search(Long templeId, LocalDate date, OrderStatus status, String phone, Long cursor, int size) {
+        temples.require(templeId);
+        List<Order> rows = orders.search(templeId, date, status, phone, cursor, size + 1);
+        boolean hasNext = rows.size() > size;
+        List<Order> page = hasNext ? rows.subList(0, size) : rows;
+        Long nextCursor = hasNext ? page.get(page.size() - 1).getId() : null;
+        return new OrderPage(page.stream().map(OrderSummary::from).toList(), nextCursor);
     }
 
     @Transactional(readOnly = true)

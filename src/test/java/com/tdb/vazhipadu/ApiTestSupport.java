@@ -37,6 +37,15 @@ public abstract class ApiTestSupport {
         return idOf(postJson("/api/temples/" + templeId + "/offerings", body).andExpect(status().isCreated()));
     }
 
+    /** Places an order for one offering line and expects it to succeed. */
+    protected long placeOrder(long templeId, long offeringId, int quantity, String bookingDate, String phone)
+            throws Exception {
+        String body = """
+                {"templeId":%d,"bookingDate":"%s","devoteeName":"Devotee","devoteePhone":"%s","nakshatra":"ASHWINI",
+                 "items":[{"offeringId":%d,"quantity":%d}]}""".formatted(templeId, bookingDate, phone, offeringId, quantity);
+        return idOf(postJson("/api/orders", body).andExpect(status().isCreated()));
+    }
+
     protected long idOf(ResultActions result) throws Exception {
         JsonNode node = json.readTree(result.andReturn().getResponse().getContentAsString());
         return node.get("id").asLong();
