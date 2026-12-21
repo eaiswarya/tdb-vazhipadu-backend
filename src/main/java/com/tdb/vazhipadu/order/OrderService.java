@@ -108,7 +108,13 @@ public class OrderService {
     public OrderResponse cancel(Long id) {
         Order order = orders.findByIdForUpdate(id)
                 .orElseThrow(() -> new NotFoundException("Order " + id + " not found"));
-        order.cancel(clock.instant());
+        Instant now = clock.instant();
+        // Once the ritual date is over the vazhipadu has been performed, and that day may already be reconciled.
+        if (order.getBookingDate().isBefore(now.atZone(IST).toLocalDate())) {
+            throw new BusinessRuleException("ORDER_ALREADY_PERFORMED",
+                    "Order " + id + " was for " + order.getBookingDate() + " and can no longer be cancelled");
+        }
+        order.cancel(now);
         return OrderResponse.from(order);
     }
 
