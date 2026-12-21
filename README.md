@@ -31,6 +31,9 @@ All errors are `application/problem+json` (RFC 7807): `400` validation (with `er
 | PUT | `/api/offerings/{id}` | Update an offering `{name, price, active}` |
 | POST | `/api/orders` | Place an order; the server computes the total |
 | GET | `/api/orders/{id}` | Get an order with its lines |
+| GET | `/api/temples/{templeId}/orders?date=&status=&phone=&cursor=&size=` | Search a temple's orders (all filters optional) |
+
+**Search paging.** Results are newest first. `size` is 1–100 (default 20). Each response is `{items, nextCursor}`; pass `nextCursor` as `cursor` for the next page (`null` means the last page). Cursor (keyset) paging means new orders arriving between requests never cause repeats or gaps.
 
 Example:
 ```bash
