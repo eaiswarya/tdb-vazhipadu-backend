@@ -21,6 +21,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
+import com.tdb.vazhipadu.common.BusinessRuleException;
 import com.tdb.vazhipadu.offering.Offering;
 import com.tdb.vazhipadu.temple.Temple;
 
@@ -60,6 +61,8 @@ public class Order {
     @Column(nullable = false)
     private Instant placedAt;
 
+    private Instant cancelledAt;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id")
     private List<OrderLine> lines = new ArrayList<>();
@@ -85,6 +88,15 @@ public class Order {
         OrderLine line = new OrderLine(this, offering, quantity);
         lines.add(line);
         totalAmount = totalAmount.add(line.getLineTotal());
+    }
+
+    /** Soft cancel: the order stays for the audit trail but no longer counts toward limits or collections. */
+    public void cancel(Instant at) {
+        if (status == OrderStatus.CANCELLED) {
+            throw new BusinessRuleException("ORDER_ALREADY_CANCELLED", "Order " + id + " is already cancelled");
+        }
+        status = OrderStatus.CANCELLED;
+        cancelledAt = at;
     }
 
     public Long getId() {
@@ -121,6 +133,10 @@ public class Order {
 
     public Instant getPlacedAt() {
         return placedAt;
+    }
+
+    public Instant getCancelledAt() {
+        return cancelledAt;
     }
 
     public List<OrderLine> getLines() {

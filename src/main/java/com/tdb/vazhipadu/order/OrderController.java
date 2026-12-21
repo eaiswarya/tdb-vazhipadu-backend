@@ -28,6 +28,11 @@ public class OrderController {
         return ResponseEntity.created(URI.create("/api/orders/" + created.id())).body(created);
     }
 
+    @PostMapping("/{id}/cancel")
+    public OrderResponse cancel(@PathVariable Long id) {
+        return service.cancel(id);
+    }
+
     @GetMapping("/{id}")
     public OrderResponse get(@PathVariable Long id) {
         return service.get(id);

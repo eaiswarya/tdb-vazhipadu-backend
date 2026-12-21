@@ -15,6 +15,7 @@ public record OrderResponse(
         OrderStatus status,
         BigDecimal totalAmount,
         Instant placedAt,
+        Instant cancelledAt,
         List<Line> lines) {
 
     public record Line(Long offeringId, String offeringName, int quantity, BigDecimal unitPrice,
@@ -29,6 +30,6 @@ public record OrderResponse(
                 .toList();
         return new OrderResponse(order.getId(), order.getTemple().getId(), order.getBookingDate(),
                 order.getDevoteeName(), order.getDevoteePhone(), order.getNakshatra(), order.getStatus(),
-                order.getTotalAmount(), order.getPlacedAt(), lines);
+                order.getTotalAmount(), order.getPlacedAt(), order.getCancelledAt(), lines);
     }
 }
