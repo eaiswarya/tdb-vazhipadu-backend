@@ -104,6 +104,14 @@ public class OrderService {
         return new OrderPage(page.stream().map(OrderSummary::from).toList(), nextCursor);
     }
 
+    @Transactional
+    public OrderResponse cancel(Long id) {
+        Order order = orders.findByIdForUpdate(id)
+                .orElseThrow(() -> new NotFoundException("Order " + id + " not found"));
+        order.cancel(clock.instant());
+        return OrderResponse.from(order);
+    }
+
     @Transactional(readOnly = true)
     public OrderResponse get(Long id) {
         return orders.findById(id)
