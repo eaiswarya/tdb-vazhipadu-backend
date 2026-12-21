@@ -1,6 +1,7 @@
 package com.tdb.vazhipadu.order;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Map;
@@ -38,7 +39,8 @@ public class OrderService {
 
     @Transactional
     public OrderResponse place(PlaceOrderRequest request) {
-        LocalDate todayInIst = clock.instant().atZone(IST).toLocalDate();
+        Instant now = clock.instant();   // read once: the date check and placedAt must agree around midnight
+        LocalDate todayInIst = now.atZone(IST).toLocalDate();
         if (request.bookingDate().isBefore(todayInIst)) {
             throw new InvalidFieldException("bookingDate", "must be today or later (IST)");
         }
@@ -52,7 +54,7 @@ public class OrderService {
                 .collect(Collectors.toMap(Offering::getId, Function.identity()));
 
         Order order = new Order(temple, request.bookingDate(), request.devoteeName().strip(),
-                request.devoteePhone(), request.nakshatra(), clock.instant());
+                request.devoteePhone(), request.nakshatra(), now);
         quantityByOfferingId.forEach((offeringId, quantity) -> {
             Offering offering = found.get(offeringId);
             if (offering == null) {
