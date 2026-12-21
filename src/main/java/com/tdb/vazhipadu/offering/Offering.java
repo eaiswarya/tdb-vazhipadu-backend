@@ -33,19 +33,23 @@ public class Offering {
     @Column(nullable = false)
     private boolean active;
 
+    /** Maximum quantity that can be booked per booking date; null means unlimited. */
+    private Integer dailyLimit;
+
     protected Offering() {
         // for JPA
     }
 
-    public Offering(Temple temple, String name, BigDecimal price, boolean active) {
+    public Offering(Temple temple, String name, BigDecimal price, boolean active, Integer dailyLimit) {
         this.temple = temple;
-        update(name, price, active);
+        update(name, price, active, dailyLimit);
     }
 
-    public void update(String name, BigDecimal price, boolean active) {
+    public void update(String name, BigDecimal price, boolean active, Integer dailyLimit) {
         this.name = name;
         this.price = price;
         this.active = active;
+        this.dailyLimit = dailyLimit;
     }
 
     public Long getId() {
@@ -66,5 +70,9 @@ public class Offering {
 
     public boolean isActive() {
         return active;
+    }
+
+    public Integer getDailyLimit() {
+        return dailyLimit;
     }
 }
