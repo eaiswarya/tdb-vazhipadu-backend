@@ -1,0 +1,9 @@
+package com.tdb.vazhipadu.order;
+
+/** The 27 birth stars, in traditional order. A fixed list, so typos are rejected instead of stored. */
+public enum Nakshatra {
+    ASHWINI, BHARANI, KRITTIKA, ROHINI, MRIGASHIRA, ARDRA, PUNARVASU, PUSHYA, ASHLESHA,
+    MAGHA, PURVA_PHALGUNI, UTTARA_PHALGUNI, HASTA, CHITRA, SWATI, VISHAKHA, ANURADHA, JYESHTHA,
+    MULA, PURVA_ASHADHA, UTTARA_ASHADHA, SHRAVANA, DHANISHTA, SHATABHISHA, PURVA_BHADRAPADA,
+    UTTARA_BHADRAPADA, REVATI
+}
