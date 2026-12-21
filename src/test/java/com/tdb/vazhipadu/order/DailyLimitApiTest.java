@@ -1,5 +1,6 @@
 package com.tdb.vazhipadu.order;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -76,8 +77,7 @@ class DailyLimitApiTest extends ApiTestSupport {
 
         postJson("/api/orders", both).andExpect(status().isConflict());
 
-        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .get("/api/temples/" + templeId + "/orders"))
+        mvc.perform(get("/api/temples/" + templeId + "/orders"))
                 .andExpect(jsonPath("$.items.length()").value(1));
     }
 
