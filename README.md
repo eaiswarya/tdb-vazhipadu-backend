@@ -26,12 +26,14 @@ All errors are `application/problem+json` (RFC 7807): `400` validation (with `er
 |---|---|---|
 | POST | `/api/temples` | Create a temple `{name}` |
 | GET | `/api/temples/{id}` | Get a temple |
-| POST | `/api/temples/{templeId}/offerings` | Add an offering `{name, price, active}` |
+| POST | `/api/temples/{templeId}/offerings` | Add an offering `{name, price, active, dailyLimit?}` |
 | GET | `/api/temples/{templeId}/offerings` | List a temple's offerings |
-| PUT | `/api/offerings/{id}` | Update an offering `{name, price, active}` |
+| PUT | `/api/offerings/{id}` | Update an offering `{name, price, active, dailyLimit?}` |
 | POST | `/api/orders` | Place an order; the server computes the total |
 | GET | `/api/orders/{id}` | Get an order with its lines |
 | GET | `/api/temples/{templeId}/orders?date=&status=&phone=&cursor=&size=` | Search a temple's orders (all filters optional) |
+
+**Daily limits.** `dailyLimit` is optional (omit or `null` = unlimited). It caps the total quantity booked per booking date; an order that would exceed it is rejected with `409` and `code: DAILY_LIMIT_EXCEEDED`. The check holds under simultaneous orders (offering rows are locked while the limit is checked).
 
 **Search paging.** Results are newest first. `size` is 1–100 (default 20). Each response is `{items, nextCursor}`; pass `nextCursor` as `cursor` for the next page (`null` means the last page). Cursor (keyset) paging means new orders arriving between requests never cause repeats or gaps.
 
