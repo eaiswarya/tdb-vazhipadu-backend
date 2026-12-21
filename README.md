@@ -1,23 +1,30 @@
-# demo-project
+# tdb-vazhipadu-backend
 
-A demo repository for an AI-assisted development workflow built on Claude Code slash commands.
+Vazhipadu (temple offering) booking service for a temple board.
 
-## Workflow
+## Stack
+- Java 21, Spring Boot 3.5
+- H2 (in-memory) with Flyway migrations
+- JUnit 5 and Spring Boot Test
 
+## Run the app
+```bash
+./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
 ```
-/analyze-question → /create-issue → /implement-issue <n> → /test-coverage → /raise-pr → /senior-review <pr> → /fix-comments <pr>
+The app runs on http://localhost:8080.
+
+## Run the tests
+```bash
+./mvnw test
 ```
 
-| Command | Purpose |
+## API
+<!-- Endpoints are added per problem -->
+
+## Pull requests
+| Problem | PR |
 |---|---|
-| `/analyze-question` | Understand a question and design a solution |
-| `/create-issue` | Write GitHub issues with steps and acceptance criteria |
-| `/implement-issue` | Code an issue on its own branch, with tests |
-| `/test-coverage` | Raise line and branch coverage to at least 90% |
-| `/raise-pr` | Run the build, push and open a PR |
-| `/senior-review` | Review a PR like a senior developer (drafts only) |
-| `/fix-comments` | Fix review comments and reply to each one |
-
-## Conventions
-- No direct commits to the default branch after setup; all work goes through PRs.
-- Every PR links its issue (`Closes #n`) and passes the build with ≥ 90% line and branch coverage.
+| P1 – Offerings and Orders API | _pending_ |
+| P2 – Order Search | _pending_ |
+| P3 – Daily Limits | _pending_ |
+| P4 – Cancellation and Daily Collection | _pending_ |
